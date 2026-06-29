@@ -1,0 +1,23 @@
+# Next.js Build & Dependencies
+services/dashboard/node_modules/
+services/dashboard/.next/
+services/dashboard/next-env.d.ts
+
+# Python virtual environment & cache directories
+__pycache__/
+*.pyc
+.pytest_cache/
+services/audit/.venv/
+services/audit/venv/
+
+# Environment configs & API keys
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs and system artifacts
+*.log
+.system_generated/
+/scratch/

@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.6
+    command: >
+      redpanda start
+      --one-node-loopback
+      --mode dev-container
+      --smp 1
+      --memory 1G
+      --reserve-memory 0M
+    ports:
+      - "9092:9092"
+      - "19644:9644"
+    volumes:
+      - kafka_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sentinel-net
+
+  redpanda-setup:
+    image: docker.redpanda.com/redpandadata/redpanda:v23.3.6
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "rpk topic create telemetry-raw-logs --brokers redpanda:9092"
+    networks:
+      - sentinel-net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sentinelscale
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/database/00_build_pgvector.sh:/docker-entrypoint-initdb.d/00_build_pgvector.sh:ro
+      - ./infra/database/init.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sentinelscale"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sentinel-net
+
+  ingress:
+    build:
+      context: ./services/ingress
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BROKER: redpanda:9092
+      TARGET_URL: http://audit:8000/health
+      PORT: 8080
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    networks:
+      - sentinel-net
+
+  audit:
+    build:
+      context: ./services/audit
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    shm_size: '512mb' # Allocate sufficient shared memory for local ONNX inference runs
+    environment:
+      KAFKA_BROKER: redpanda:9092
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sentinelscale
+      GEMINI_API_KEY: "${GEMINI_API_KEY}"
+      DASHBOARD_URL: http://dashboard:3000/api/alerts
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - sentinel-net
+
+  dashboard:
+    build:
+      context: ./services/dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://audit:8000
+    depends_on:
+      - audit
+    networks:
+      - sentinel-net
+
+networks:
+  sentinel-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  kafka_data:
