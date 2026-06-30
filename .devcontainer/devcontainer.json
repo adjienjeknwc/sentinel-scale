@@ -1,0 +1,40 @@
+{
+  "name": "SentinelScale Codespaces Sandbox",
+  
+  // Use our existing multi-container docker-compose.yml layout
+  "dockerComposeFile": "../docker-compose.yml",
+  
+  // Set the primary workspace connection service focus to the dashboard container
+  "service": "dashboard",
+  
+  // Mount directory workspace path
+  "workspaceFolder": "/workspace",
+  
+  // Automatically forward internal network ports to be exposed as public browser previews
+  "forwardPorts": [3000, 8080],
+  
+  "portsAttributes": {
+    "3000": {
+      "label": "SentinelScale Console Dashboard UI",
+      "onAutoForward": "openBrowser"
+    },
+    "8080": {
+      "label": "Go Ingress Gateway Proxy",
+      "onAutoForward": "silent"
+    }
+  },
+  
+  // postCreateCommand hook to automatically boot the entire engine on startup
+  "postCreateCommand": "docker-compose up --build -d",
+  
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "ms-python.python",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}

@@ -1,6 +1,24 @@
 # SentinelScale: API Observability & Anomaly Gateway
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=your-username/sentinel-scale)
+
 SentinelScale is a distributed, high-performance API Gatekeeper and Telemetry Observability Engine. It combines low-overhead edge reverse-proxying with adaptive multi-tier threat classification and real-time visualization dashboards.
+
+---
+
+## 🚀 One-Click Sandbox Sandbox Setup (GitHub Codespaces)
+
+Technical recruiters and developers can boot and run the entire distributed architecture in a 100% free sandbox environment:
+
+1. Click the **"Open in GitHub Codespaces"** badge above (or fork this repository and launch a Codespace on `main`).
+2. The sandbox is pre-configured with a **Devcontainer configuration** that automatically triggers the backend containers boot.
+3. On boot, the `postCreateCommand` executes `docker-compose up --build -d` in the background, starting:
+   - **Go Ingress Gateway** (Port 8080)
+   - **Apache Kafka / Redpanda Broker** (Port 9092)
+   - **Python AI Audit Microservice** (Port 8000)
+   - **PostgreSQL Database with pgvector** (Port 5432)
+   - **Next.js Console Dashboard** (Port 3000)
+4. Once loaded, click the forwarded port browser preview notification for **Port 3000** to view the live dashboard in action!
 
 ---
 
@@ -45,7 +63,7 @@ The data flow pipeline routes requests through three distinct protection boundar
 ## 2. Core Engineering Highlights
 
 ### ⚡ Sub-5ms Ingress Edge
-Built in Go using `net/http/httputil` reverse-proxy buffers. Telemetry extraction (headers, path, IP, payload body) is offloaded to detached execution routines, while verified clean payloads are cached (`sync.Map` SHA-256 store) to bypass deeper evaluations entirely, maintaining an edge processing overhead below 1ms.
+Built in Go using `net/http/httputil` reverse-proxy buffers. Telemetry extraction is offloaded to detached execution routines, while verified clean payloads are cached (`sync.Map` SHA-256 store) to bypass deeper evaluations entirely, maintaining an edge processing overhead below 1ms.
 
 ### 🧠 Adaptive Multi-Tier Threat Classification
 - **Tier 1 (Ingress)**: Lightweight local regex and cache validation. Hits pass immediately to downstream servers.
@@ -57,22 +75,8 @@ Leverages a single instance of PostgreSQL 16. Operational metadata is logged to 
 
 ---
 
-## 3. Quickstart Installation & Deployment
+## 3. Running Verification Test Suites
 
-### Local Container Deployment
-You can spin up the entire isolated stack (Go gateway, Redpanda event broker, Python Audit engine, PostgreSQL, Next.js Dashboard) in a private network using Docker Compose:
-
-1. Copy the environment variables blueprint:
-   ```bash
-   cp .env.example .env
-   ```
-2. Configure your `GEMINI_API_KEY` inside `.env`.
-3. Launch the containers:
-   ```bash
-   docker-compose up --build -d
-   ```
-
-### Running the Verification Test Suites
 We provide comprehensive test scripts to validate the systems data loop and resilience limits under load:
 
 1. **Verify Services Health**:
