@@ -1,6 +1,6 @@
 # SentinelScale: API Observability & Anomaly Gateway
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=your-username/sentinel-scale)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=adjienjeknwc/sentinel-scale)
 
 SentinelScale is a distributed, high-performance API Gatekeeper and Telemetry Observability Engine. It combines low-overhead edge reverse-proxying with adaptive multi-tier threat classification and real-time visualization dashboards.
 
